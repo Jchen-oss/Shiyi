@@ -18,9 +18,10 @@ const manifest = {
   minCindyVersion: '0.1.204',
   id: 'shiyi',
   name: '拾遗',
-  version: '0.1.0',
+  version: '0.1.1',
+  icon: 'assets/icon.png',
   releaseNotes:
-    '首次社区版。扫描未归档会话，按五类整理跟进事项，精选最多 6 个会话。支持跨会话核对进展、继续调研和转为待办，提供桌面工作台和右侧面板。',
+    '启用拾遗新图标，统一插件列表、桌面工作台和聊天卡片的标识。左侧导航和固定提示使用适配深浅色的小尺寸图标。',
   kind: 'chip',
   entry: 'main.js',
   description:
@@ -181,24 +182,33 @@ fs.writeFileSync(
       .map((n) => fs.readFileSync('src/' + n + '.js', 'utf8'))
       .join('\n'),
 );
+const read = (file) => fs.readFileSync('src/' + file, 'utf8');
+fs.mkdirSync(dst + 'assets', { recursive: true });
+fs.copyFileSync('src/' + manifest.icon, dst + manifest.icon);
+// Chat cards are self-contained. Inline the same vector artwork on all surfaces.
+const logo = read('assets/shiyi.svg')
+  .trim()
+  .replace('<svg ', '<svg class="logo" aria-hidden="true" ');
+const html = read('index.html')
+  .replaceAll('<!--LOGO-->', () => logo)
+  .replaceAll('{{VERSION}}', manifest.version);
+const app = read('app.js').replaceAll('{{VERSION}}', manifest.version);
 fs.writeFileSync(
   dst + 'ui/page.html',
-  fs
-    .readFileSync('src/index.html', 'utf8')
-    .replace('/*STYLE*/', () => fs.readFileSync('src/style.css', 'utf8'))
-    .replace('/*APP*/', () => fs.readFileSync('src/app.js', 'utf8')),
+  html
+    .replace('/*STYLE*/', () => read('style.css'))
+    .replace('/*APP*/', () => app),
 );
-const read = (file) => fs.readFileSync('src/' + file, 'utf8');
 fs.copyFileSync('src/nav.svg', dst + 'nav.svg');
 const nativeStyle = read('style.css').replace(
   /color-scheme: (dark|light);/g,
   '',
 );
-const js = read('app.js').split('const systemScheme =')[0] + read('desktop.js');
+const js = app.split('const systemScheme =')[0] + read('desktop.js');
 fs.writeFileSync(dst + 'desktop.js', js);
 fs.writeFileSync(dst + 'desktop.css', nativeStyle + '\n' + read('desktop.css'));
 for (const surface of ['workbench', 'panel']) {
-  const page = read('index.html')
+  const page = html
     .replace(
       '<section class="column">',
       () => '<section class="column">' + read('navigation-guide.html'),

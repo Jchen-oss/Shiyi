@@ -8,7 +8,7 @@
 <div class="app">
 <div id="back"></div>
 <aside id="sidebar">
-<div class="brand"><span data-logo></span>拾遗<button id="closeSide" class="mobile icon" aria-label="关闭菜单" data-icon="close"></button></div>
+<div class="brand"><span data-logo><!--LOGO--></span>拾遗<button id="closeSide" class="mobile icon" aria-label="关闭菜单" data-icon="close"></button></div>
 <div class="nav">
 <button data-tab="featured" id="featured"></button>
 <div class="section">会话分类</div>
@@ -19,11 +19,11 @@
 </div>
 <div class="asideTail">
 <div class="device"><button id="devices"><span class="flex"><i data-icon="monitor"></i><span id="machines">扫描设备</span></span><i data-icon="right"></i></button><div class="mini" id="last"></div></div>
-<div class="version"><button id="privacy" data-icon="shield">数据与隐私</button><span class="num muted">0.1.0</span></div>
+<div class="version"><button id="privacy" data-icon="shield">数据与隐私</button><span class="num muted">{{VERSION}}</span></div>
 </div></aside>
 <main>
 <header class="top">
-<div class="mobileBrand"><button class="icon" aria-label="打开菜单" id="menu" data-icon="menu"></button><span data-logo></span>拾遗</div>
+<div class="mobileBrand"><button class="icon" aria-label="打开菜单" id="menu" data-icon="menu"></button><span data-logo><!--LOGO--></span>拾遗</div>
 <label class="search"><i data-icon="search"></i><input type="search" id="search" aria-label="搜索当前列表" placeholder="搜索当前列表"><kbd>/</kbd></label>
 <div class="tools"><span class="date" id="date"></span><button id="find" data-icon="search" class="mobile icon" aria-label="搜索"></button><button id="reload" class="icon outline" title="读取最新列表" aria-label="读取列表" data-icon="refresh"></button><button id="scan" data-icon="scan" class="primary">扫描会话</button></div>
 </header>

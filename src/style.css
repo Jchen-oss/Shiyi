@@ -178,6 +178,10 @@ aside {
   font-size: 20px;
   font-weight: 600;
 }
+.logo {
+  border-radius: 23%;
+  overflow: hidden;
+}
 .brand .logo {
   width: 32px;
   height: 32px;

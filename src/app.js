@@ -269,7 +269,7 @@ async function go(s) {
   }
 }
 const glyphs = {
-  featured: 'M5 4h14v17l-7-4-7 4z M9 9l2 2 4-4',
+  featured: 'M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z',
   open: 'M20 12a8 8 0 1 1-4-7 M9 11l3 3 9-10',
   waiting: 'M21 11a9 9 0 1 1-9-9 M12 7v5l3 2 M16 3h5v5',
   watch:
@@ -320,25 +320,6 @@ function glyph(k) {
 }
 for (const e of document.querySelectorAll('[data-icon]'))
   e.prepend(glyph(e.dataset.icon));
-for (const e of document.querySelectorAll('[data-logo]')) {
-  const n = svgNode('svg', {
-    viewBox: '0 0 32 32',
-    class: 'logo',
-    'aria-hidden': true,
-  });
-  n.append(
-    svgNode('rect', { width: 32, height: 32, rx: 9, fill: 'currentColor' }),
-    svgNode('path', {
-      d: 'M10 23V8h12v15l-6-3.8z M13.1 13.5l2 2 3.9-4',
-      fill: 'none',
-      stroke: 'var(--on)',
-      'stroke-width': 1.75,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-    }),
-  );
-  e.append(n);
-}
 const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString('en-US') : '—');
 function arc(total, picked, other) {
   const graph = svgNode('svg', { viewBox: '0 0 280 248', 'aria-hidden': true });
@@ -973,7 +954,7 @@ async function connect() {
     if (app) await Promise.resolve(app.close()).catch(() => {});
     const { App } = await import('@modelcontextprotocol/ext-apps');
     controller = new AbortController();
-    app = new App({ name: '拾遗', version: '0.1.0' }, {}, { autoResize: true });
+    app = new App({ name: '拾遗', version: '{{VERSION}}' }, {}, { autoResize: true });
     app.onhostcontextchanged = theme;
     app.onteardown = async () => {
       controller.abort();
