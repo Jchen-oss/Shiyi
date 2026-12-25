@@ -1,0 +1,265 @@
+:root {
+  --paper: var(--panel-bg, var(--bg));
+}
+body {
+  background-color: var(--paper);
+}
+main {
+  min-width: 0;
+}
+/* The viewport here is Cindy's content area, excluding the host navigation. */
+:root[data-surface='workbench'] .column {
+  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
+  border-radius: 12px;
+}
+@media (min-width: 1051px) {
+  :root[data-surface='workbench'] {
+    --inset: clamp(20px, 1.6vw, 32px);
+    --rail-inset: clamp(14px, 1vw, 20px);
+  }
+  :root[data-surface='workbench'] .app {
+    grid-template-columns: clamp(202px, 14vw, 264px) minmax(0, 1fr);
+  }
+  :root[data-surface='workbench'] main {
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-surface='workbench'] .top {
+    padding-inline: var(--inset) var(--rail-inset);
+    flex-shrink: 0;
+  }
+  :root[data-surface='workbench'] #caution,
+  :root[data-surface='workbench'] #retry {
+    align-self: flex-start;
+  }
+  :root[data-surface='workbench'] .work {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) clamp(310px, 22vw, 440px);
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+  }
+  :root[data-surface='workbench'] .column {
+    border-radius: 0;
+    padding: var(--inset);
+  }
+  :root[data-surface='workbench'] .right {
+    min-width: 0;
+    padding: var(--inset) var(--rail-inset);
+    background-color: color-mix(in srgb, var(--rail) 92%, transparent);
+    border-left: 1px solid var(--line);
+  }
+  :root[data-surface='workbench'] .chart {
+    max-width: clamp(284px, 16vw, 332px);
+  }
+  :root[data-surface='workbench'] .search {
+    width: clamp(310px, 25vw, 520px);
+  }
+}
+:root[data-surface='panel'] .work {
+  padding: 14px;
+  gap: 16px;
+}
+:root[data-surface='panel'] .top {
+  height: 48px;
+  padding: 0 14px;
+  gap: 6px;
+}
+:root[data-surface='panel'] .search.shown {
+  top: 49px;
+}
+:root[data-surface='panel'] .mobileBrand {
+  font-size: 0;
+  gap: 0;
+}
+:root[data-surface='panel'] .mobileBrand [data-logo] {
+  display: none;
+}
+:root[data-surface='panel'] .tools button {
+  min-height: 32px;
+}
+:root[data-surface='panel'] .heading {
+  margin-bottom: 12px;
+}
+:root[data-surface='panel'] .heading h1 {
+  font-size: 19px;
+  line-height: 26px;
+}
+:root[data-surface='panel'] .heading p {
+  font-size: 12px;
+}
+:root[data-surface='panel'] .heading:has(#title) #tip {
+  margin-top: 4px;
+}
+:root[data-surface='panel'] .mobileStats {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+:root[data-surface='panel'] .mobileStats .miniGraph,
+:root[data-surface='panel'] .mobileStats svg {
+  width: 52px;
+}
+:root[data-surface='panel'] .mobileStats strong {
+  font-size: 14px;
+  line-height: 20px;
+}
+:root[data-surface='panel'] .mobileStats span {
+  font-size: 12px;
+}
+:root[data-surface='panel'] .tabs {
+  margin-bottom: 8px;
+}
+:root[data-surface='panel'] .tabs button span {
+  font-size: 16px;
+}
+:root[data-surface='panel'] .row {
+  padding: 12px 2px;
+  min-height: 64px;
+}
+:root[data-surface='panel'] .expanded .row {
+  padding: 12px 10px 6px;
+}
+:root[data-surface='panel'] .t {
+  font-size: 14px;
+  line-height: 21px;
+}
+:root[data-surface='panel'] .info {
+  margin-top: 4px;
+}
+:root[data-surface='panel'] .detail p {
+  font-size: 13px;
+}
+:root[data-surface='panel'] .buttons {
+  flex-wrap: wrap;
+}
+@media (max-width: 340px) {
+  .tools .primary {
+    padding: 0 8px;
+  }
+  #confirm .flex,
+  .buttons {
+    flex-wrap: wrap;
+  }
+  #tabs {
+    overflow-x: auto;
+  }
+  #tabs button {
+    min-width: 48px;
+  }
+  #confirm select {
+    min-width: 0;
+  }
+  #miniOverview > span:nth-child(2) {
+    min-width: 0;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+}
+
+.copyTitle {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--layer);
+  color: var(--ink);
+  border-radius: 8px;
+  margin: 12px 0;
+  user-select: text;
+}
+
+/* Desktop-only, in the task column so the compact panel can reuse the guide. */
+#pinHelp {
+  margin-left: auto;
+  padding: 0;
+  width: 30px;
+  min-height: 30px;
+  color: var(--dim);
+}
+#pinHelp:hover {
+  color: var(--teal);
+}
+#pinHelp .ico {
+  width: 15px;
+  height: 15px;
+}
+/* Match the sidebar even when the plugin frame does not inherit host tokens. */
+.pinGuide {
+  --nav-pad: var(--space-3, 12px);
+  --nav-gap: var(--space-2_5, 10px);
+  --nav-line: var(--text-sm-line-height, 20px);
+  --nav-icon: 15px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px var(--nav-pad);
+  margin-bottom: 16px;
+  padding: var(--nav-gap) var(--nav-pad);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border-radius: 10px;
+  font-family: var(
+    --app-font-ui,
+    var(
+      --app-font-ui-default,
+      'Inter Variable',
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      'PingFang SC',
+      'Hiragino Sans GB',
+      'HarmonyOS Sans SC',
+      'Microsoft YaHei',
+      sans-serif
+    )
+  );
+  font-size: var(--text-sm, 14px);
+  line-height: var(--nav-line);
+  font-weight: var(--font-weight-normal, 400);
+  color: var(--sidebar-nav-text, var(--ink));
+}
+.pinLead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nav-gap);
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.pinMark {
+  width: var(--nav-icon);
+  height: var(--nav-icon);
+  flex: none;
+  margin-top: calc((var(--nav-line) - var(--nav-icon)) / 2);
+}
+.pinGuide h2,
+.pinActions button {
+  font: inherit;
+}
+.pinGuide p {
+  margin-top: 2px;
+  font-size: var(--text-xs, 12px);
+  line-height: var(--text-xs-line-height, 16px);
+  color: var(--sub);
+  text-wrap: pretty;
+}
+.pinActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-inline-start: calc(var(--nav-icon) + var(--nav-gap) - var(--nav-pad));
+}
+.pinActions button {
+  min-height: var(--space-8, 32px);
+  padding: 0 var(--nav-pad);
+  border-radius: 999px;
+  color: var(--teal);
+}
+.pinActions button:hover {
+  background: var(
+    --sidebar-item-hover,
+    color-mix(in srgb, var(--ink) 6%, transparent)
+  );
+}
+#pinLater {
+  color: var(--sub);
+}

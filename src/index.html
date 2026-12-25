@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Design process: Unslop by Damir Sokolovsky (https://heydamir.design/unslop), CC BY 4.0. Adapted for Shiyi. -->
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾遗 · 会话跟进</title>
+<style>/*STYLE*/</style>
+</head><body>
+<div class="app">
+<div id="back"></div>
+<aside id="sidebar">
+<div class="brand"><span data-logo></span>拾遗<button id="closeSide" class="mobile icon" aria-label="关闭菜单" data-icon="close"></button></div>
+<div class="nav">
+<button data-tab="featured" id="featured"></button>
+<div class="section">会话分类</div>
+<nav id="filters" aria-label="五类会话"><button data-tab="open"></button><button data-tab="waiting"></button><button data-tab="watch"></button><button data-tab="ideas"></button><button data-tab="working"></button></nav>
+<div class="rule"></div>
+<div class="section">历史事项</div>
+<button data-tab="review"></button><button data-tab="completed"></button><button data-tab="ignored"></button><button data-tab="archived"></button><button data-tab="snoozed"></button><button data-tab="unverified"></button>
+</div>
+<div class="asideTail">
+<div class="device"><button id="devices"><span class="flex"><i data-icon="monitor"></i><span id="machines">扫描设备</span></span><i data-icon="right"></i></button><div class="mini" id="last"></div></div>
+<div class="version"><button id="privacy" data-icon="shield">数据与隐私</button><span class="num muted">0.1.0</span></div>
+</div></aside>
+<main>
+<header class="top">
+<div class="mobileBrand"><button class="icon" aria-label="打开菜单" id="menu" data-icon="menu"></button><span data-logo></span>拾遗</div>
+<label class="search"><i data-icon="search"></i><input type="search" id="search" aria-label="搜索当前列表" placeholder="搜索当前列表"><kbd>/</kbd></label>
+<div class="tools"><span class="date" id="date"></span><button id="find" data-icon="search" class="mobile icon" aria-label="搜索"></button><button id="reload" class="icon outline" title="读取最新列表" aria-label="读取列表" data-icon="refresh"></button><button id="scan" data-icon="scan" class="primary">扫描会话</button></div>
+</header>
+<div id="confirm" hidden><h2>扫描全部未归档会话</h2><p>首次扫描会将近期问答片段交给 Cindy 配置的模型，可能消耗较多额度。敏感信息会部分遮蔽。后续复用未变化的结果，索引和摘要保存在执行电脑。</p><div class="flex"><select id="scope" aria-label="扫描范围"><option value="all">全部在线电脑</option><option value="local">仅执行电脑</option></select><button class="primary" id="start">开始分析</button><button id="cancel">取消</button></div></div>
+<progress id="progress" hidden></progress>
+<div id="status" role="status" aria-live="polite"></div><button id="retry" hidden>重试连接</button>
+<button id="caution" hidden></button><div class="work"><section class="column">
+<div class="heading"><div><h1><span id="title">精选推荐</span><span class="total" id="headingCount"></span></h1><p id="tip"></p></div>
+<div class="flex"><select id="type" aria-label="跟进类型"><option value="">全部类型</option><option value="waiting-permission">等待授权</option><option value="waiting-answer">等待回答</option><option value="confirm">等我确认</option><option value="verify">等待验收</option><option value="advance">等待推进</option><option value="waiting">等人反馈</option></select>
+<button id="order" data-icon="sort"><span>推荐顺序</span></button></div></div>
+<button class="mobileStats" id="miniOverview"><span id="miniGraph" class="miniGraph"></span><span style="flex:1"><strong id="miniTotal"></strong><span id="miniText"></span></span><i data-icon="right"></i></button>
+<div id="tabs" class="tabs mobile" aria-label="切换分类"></div>
+<div id="list"></div><button id="more" hidden class="outline">显示更多</button>
+</section>
+<section id="overview" class="right">
+<div class="panel"><div class="panelhead"><h2>会话分布</h2><button id="how" data-icon="info" aria-label="如何统计"></button></div>
+<div class="chart"><div id="graph"></div><div class="gaugeText"><b id="total">—</b>未归档会话</div></div>
+<div class="legend" id="legend"></div><hr>
+<div id="scopeTotals" class="mini"></div></div>
+<div class="panel"><div class="panelhead"><h2>扫描概览</h2><span class="mini" id="when"></span></div>
+<div id="overviewData"></div>
+<details id="scanInfo"><summary class="foot">扫描详情<i data-icon="down"></i></summary><div id="report"></div><div id="scanDetail"></div></details>
+</div>
+</section></div>
+</main></div>
+<dialog id="modal"><div class="flex space"><h2 id="modalTitle"></h2><button data-icon="close" id="dismiss" class="icon" aria-label="关闭"></button></div><p id="message"></p>
+<div id="privacyOps" hidden><button class="outline danger" id="clear">清空拾遗记录</button><div id="sure" hidden><p>清空会删除本机索引、摘要和手动标记，无法撤销。原会话和旧卡片会保留。</p><button class="danger" id="erase">确认清空</button><button id="keep">取消</button></div></div></dialog>
+<script type="module">/*APP*/</script></body></html>

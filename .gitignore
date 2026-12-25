@@ -1,0 +1,12 @@
+/.qa/
+/release/
+/shiyi/
+/previews/
+node_modules/
+*.cindy
+*.zip
+*.log
+.env*
+.DS_Store
+*.pem
+*.key
