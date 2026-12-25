@@ -24,10 +24,10 @@ const manifest = {
     '启用拾遗新图标，统一插件列表、桌面工作台和聊天卡片的标识。左侧导航和固定提示使用适配深浅色的小尺寸图标。',
   kind: 'chip',
   entry: 'main.js',
-  description:
-    '从未归档的 Cindy 会话找回待办、反馈、风险和调研结论，可回到原会话继续。',
+  description: '从 AI 对话里，找回还需要跟进的事。',
+  locales: { 'zh-CN': 'locales/zh-CN.json', en: 'locales/en.json' },
   readme:
-    '点左侧「拾遗」进入工作台。若入口在「更多」里，点「更多 → 自定义」，勾选「拾遗」并点「完成」。首次引导只显示一次，之后可点拾遗标题旁的帮助图标查看。聊天时在右侧「拾遗」页签快速处理。也可说「打开拾遗」查看列表，首页默认精选推荐，五类数字按来源会话去重，点击可查看全部事项。点「扫描会话」检查全部未归档对话，已归档会话不读取正文、不再跟进。桌面端可复制标题查找原会话。在聊天卡片「调研与想法」中点「继续调研」回到原会话，不会自动发送消息。点「转为待办」将原记录移至拾遗的「等我处理」，可撤销。明确分给你且尚未完成的工作也会列入等我处理，仅协办或被提及不会单独提醒。默认查询全部在线电脑，不限时间。每个会话分析最近的问答片段，首次扫描后复用未变化的结果。扫描会将经筛选、遮蔽部分敏感信息的对话片段交给 Cindy 配置的模型，可能消耗额度。索引、摘要和证据保存在执行电脑的插件私有目录。运行中、等待交互和出错时优先显示 Cindy 原生状态，跳过模型分析。状态以最近一次扫描为准。打开列表的聊天卡片会保存当时的快照。完成或忽略仅影响拾遗，不会更改原会话。',
+    '聊完了，不代表事情结束了。\n\n答应补交的材料、还没等到的回复、上次没选定的方案，拾遗帮你从未归档的 Cindy 会话里找回来。首页精选最多 6 个会话，展开就能核对原文。调研可以接着聊，也能转为待办。\n\n说「打开拾遗」，点「扫描会话」。默认扫描同账号所有在线电脑，也可选「仅执行电脑」。分析时，标题、部分遮蔽的会话片段及相关待办信息会交给 Cindy 配置的模型，可能消耗额度。索引、摘要和依据保存在执行电脑。',
   whenToUse:
     '用户想打开拾遗、查看等我跟进、找回调研和想法、查看精选推荐、扫描全部未归档的 Cindy 会话找回遗漏，或在拾遗中完成、忽略、恢复事项时。',
   agent: { hostTools: ['history'] },
@@ -160,8 +160,19 @@ tool(
 fs.writeFileSync(dst + 'guide.md', manifest.readme + '\n');
 fs.writeFileSync(
   dst + 'guide-en.md',
-  'Use the left navigation for the workspace or the right tab for a compact list. Copy a title to find a session on desktop. Say “打开拾遗” for a chat card with direct session links. Scan all unarchived Cindy conversations, skipping archived sessions. In 调研与想法, 继续调研 reopens the source without sending a message. 转为待办 moves the card into 等我处理 and can be undone. The home view shows selected recommendations with five filters. All available computers are included by default without a date cutoff. Only recent excerpts from each session are analyzed. Unchanged results are reused. Selected excerpts are sent to the model configured in Cindy and may consume credits. Redaction is partial. Evidence, summaries and the index stay in the plugin data directory on the execution computer. Marking a follow-up complete does not modify its source conversation.\n',
+  'The chat ended. The work might not have.\n\nShiyi looks through unarchived Cindy conversations for the document you promised to send, the reply you’re waiting for or the options you still need to compare. Review up to six suggested conversations, check the original excerpts, then resume your research or turn it into a task.\n\nSay “打开拾遗” and select “扫描会话”. Scans cover all online computers on your account by default. Choose “仅执行电脑” for this computer only. Cindy’s configured model may process titles, partially redacted excerpts and related tasks, which can use credits. The index, summaries and supporting excerpts stay on the computer running the scan.\n',
 );
+fs.mkdirSync(dst + 'locales', { recursive: true });
+const descriptions = {
+  'zh-CN': manifest.description,
+  en: 'Find what still needs your attention in AI conversations.',
+};
+for (const [locale, description] of Object.entries(descriptions)) {
+  fs.writeFileSync(
+    dst + manifest.locales[locale],
+    JSON.stringify({ description }, null, 2) + '\n',
+  );
+}
 manifest.readme = { 'zh-CN': 'guide.md', en: 'guide-en.md' };
 fs.writeFileSync(dst + 'ghost.json', JSON.stringify(manifest, null, 2) + '\n');
 fs.writeFileSync(

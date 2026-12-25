@@ -1,10 +1,14 @@
 # <img src="src/assets/icon.png" width="48" height="48" alt="" align="absmiddle"> Shiyi · 拾遗
 
-从 AI 对话里找回还需要跟进的事。支持 **Cindy 0.1.204 及以上**。
+> **聊完了，不代表事情结束了。**
+
+从 AI 对话里，找回还需要跟进的事。
 
 [下载 v0.1.1](https://github.com/Jchen-oss/Shiyi/releases/tag/v0.1.1) · [使用指南](docs/guide.md) · [MIT 许可](LICENSE)
 
-一次对话结束后，工作可能还没做完。拾遗从未归档会话中找出你负责的事项、等待的回复和值得继续的调研，优先展示最多 6 个会话。展开卡片就能核对原文依据。
+答应补交的材料、还没等到的回复、上次没选定的方案，拾遗帮你从未归档的 Cindy 会话里找回来。首页精选最多 6 个会话，展开就能核对原文。调研可以接着聊，也能转为待办。
+
+支持 **Cindy 0.1.204 及以上**。
 
 ![拾遗深色界面，使用模拟数据](docs/preview.png)
 
