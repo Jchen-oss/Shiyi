@@ -18,10 +18,10 @@ const manifest = {
   minCindyVersion: '0.1.204',
   id: 'shiyi',
   name: '拾遗',
-  version: '0.1.1',
+  version: '0.1.2',
   icon: 'assets/icon.png',
   releaseNotes:
-    '启用拾遗新图标，统一插件列表、桌面工作台和聊天卡片的标识。左侧导航和固定提示使用适配深浅色的小尺寸图标。',
+    '优化深色模式下打开工作台和右侧面板时的闪白问题。精简中英文介绍，说明扫描范围、模型用量和数据保存位置。',
   kind: 'chip',
   entry: 'main.js',
   description: '从 AI 对话里，找回还需要跟进的事。',
@@ -211,10 +211,7 @@ fs.writeFileSync(
     .replace('/*APP*/', () => app),
 );
 fs.copyFileSync('src/nav.svg', dst + 'nav.svg');
-const nativeStyle = read('style.css').replace(
-  /color-scheme: (dark|light);/g,
-  '',
-);
+const nativeStyle = read('style.css');
 const js = app.split('const systemScheme =')[0] + read('desktop.js');
 fs.writeFileSync(dst + 'desktop.js', js);
 fs.writeFileSync(dst + 'desktop.css', nativeStyle + '\n' + read('desktop.css'));

@@ -940,7 +940,12 @@ function theme(change) {
   const light = hostScheme ? hostScheme === 'light' : systemScheme.matches;
   document.documentElement.classList.toggle('light', light);
   document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+  document.documentElement.classList.add('theme-ready');
 }
+// A slow or unavailable chat bridge must not hide connection errors.
+setTimeout(() => {
+  if (!document.documentElement.classList.contains('theme-ready')) theme();
+}, 600);
 systemScheme.addEventListener('change', () => {
   if (!hostScheme) theme();
 });
@@ -977,6 +982,7 @@ async function connect() {
     block(false);
     if (!db && !busy) await call('read_board');
   } catch {
+    theme();
     note('连接失败，请确认执行电脑在线并检查 Cindy 版本。', true);
     $('retry').hidden = false;
   }

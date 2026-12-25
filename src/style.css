@@ -1,5 +1,12 @@
+/* Keep the host canvas visible until the first theme is resolved. */
+:root:not(.theme-ready),
+:root:not(.theme-ready) body {
+  background: transparent !important;
+}
+:root:not(.theme-ready) body {
+  visibility: hidden;
+}
 :root {
-  color-scheme: dark;
   --bg: #101214;
   --rail: #0d0f11;
   --panel: #171a1d;
@@ -18,7 +25,6 @@
   --num: 'SF Mono', ui-monospace, Menlo, monospace;
 }
 :root.light {
-  color-scheme: light;
   --bg: #f7f8fa;
   --rail: #eef1f4;
   --panel: white;

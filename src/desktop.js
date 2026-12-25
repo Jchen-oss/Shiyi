@@ -70,7 +70,7 @@ bridge.onmessage = ({ data: m }) => {
         document.documentElement.clientWidth - edges.right,
       ),
       rev: db?.rev,
-      ready: ready && !!db,
+      ready: ready && !!db && root.classList.contains('theme-ready'),
       guideVisible: !guide.hidden,
       overflow:
         innerWidth > 0 && document.documentElement.scrollWidth > innerWidth + 1,
@@ -89,33 +89,49 @@ const desktopApp = {
   callServerTool: ({ name, arguments: args }, opt) =>
     sendDesktop(name, args, opt),
 };
+// Cindy injects color-scheme after DOM ready, outside the DOM mutation stream.
+// Resolve it before showing the board. Never reapply the OS theme between two
+// injected stylesheets when the host is switching themes.
+const root = document.documentElement;
+const systemLight = matchMedia('(prefers-color-scheme: light)');
+let hostThemeSeen = false;
+let fallbackAllowed = false;
 function followTheme() {
-  const mode = getComputedStyle(document.documentElement).colorScheme;
-  const light =
-    mode === 'light' ||
-    (mode !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
-  document.documentElement.classList.toggle('light', light);
+  const mode = getComputedStyle(root).colorScheme;
+  const supplied = mode === 'light' || mode === 'dark';
+  if (!supplied && (hostThemeSeen || !fallbackAllowed)) return;
+  hostThemeSeen ||= supplied;
+  root.classList.toggle(
+    'light',
+    supplied ? mode === 'light' : systemLight.matches,
+  );
+  if (!root.classList.contains('theme-ready')) {
+    root.classList.add('theme-ready');
+    checkFirstUse();
+  }
 }
+function checkFirstTheme() {
+  followTheme();
+  if (!root.classList.contains('theme-ready'))
+    requestAnimationFrame(checkFirstTheme);
+}
+setTimeout(() => {
+  fallbackAllowed = true;
+  followTheme();
+}, 600);
 const styleWatch = new MutationObserver(followTheme);
 styleWatch.observe(document.head, {
   subtree: true,
   childList: true,
   characterData: true,
 });
-styleWatch.observe(document.documentElement, {
-  attributes: true,
-  attributeFilter: ['style'],
-});
-matchMedia('(prefers-color-scheme: light)').addEventListener(
-  'change',
-  followTheme,
-);
+styleWatch.observe(root, { attributes: true, attributeFilter: ['style'] });
+systemLight.addEventListener('change', followTheme);
 window.addEventListener('focus', followTheme);
 document.addEventListener('visibilitychange', () => {
   followTheme();
   syncIfNeeded();
 });
-// Cindy may replace an injected stylesheet outside the page DOM.
 setInterval(() => {
   if (!document.hidden) followTheme();
 }, 1000);
@@ -124,7 +140,12 @@ let guideChecked = false,
   guidePending = false;
 const guide = $('pinGuide');
 function guideVisibleArea() {
-  return !document.hidden && innerWidth >= 220 && innerHeight >= 130;
+  return (
+    root.classList.contains('theme-ready') &&
+    !document.hidden &&
+    innerWidth >= 220 &&
+    innerHeight >= 130
+  );
 }
 function setGuideSteps(expanded) {
   $('pinSteps').hidden = !expanded;
@@ -188,7 +209,6 @@ async function checkFirstUse() {
 window.addEventListener('resize', checkFirstUse);
 document.addEventListener('visibilitychange', checkFirstUse);
 async function connect() {
-  followTheme();
   app = desktopApp;
   controller = new AbortController();
   ready = true;
@@ -198,5 +218,6 @@ async function connect() {
   checkFirstUse();
 }
 $('retry').onclick = connect;
+checkFirstTheme();
 render();
 connect();

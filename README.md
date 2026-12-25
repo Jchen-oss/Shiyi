@@ -4,7 +4,7 @@
 
 从 AI 对话里，找回还需要跟进的事。
 
-[下载 v0.1.1](https://github.com/Jchen-oss/Shiyi/releases/tag/v0.1.1) · [使用指南](docs/guide.md) · [MIT 许可](LICENSE)
+[下载 v0.1.2](https://github.com/Jchen-oss/Shiyi/releases/tag/v0.1.2) · [使用指南](docs/guide.md) · [MIT 许可](LICENSE)
 
 答应补交的材料、还没等到的回复、上次没选定的方案，拾遗帮你从未归档的 Cindy 会话里找回来。首页精选最多 6 个会话，展开就能核对原文。调研可以接着聊，也能转为待办。
 
@@ -14,7 +14,7 @@
 
 ## 快速开始
 
-1. 从 GitHub Releases 下载 `shiyi-0.1.1.cindy` 并在 Cindy 中安装。
+1. 从 GitHub Releases 下载 `shiyi-0.1.2.cindy` 并在 Cindy 中安装。
 2. 打开「拾遗」，点「扫描会话」。默认检查同账号所有在线电脑，也可选择仅本机。
 3. 确认后查看「精选推荐」，或按「等我处理」「等待反馈」「需要关注」「调研与想法」「进行中」筛选。
 4. 在桌面工作台查看完整列表，或在聊天时用右侧面板处理。说「打开拾遗」可获得带原会话链接的聊天卡片。
@@ -45,6 +45,7 @@ node --test tests/test.cjs tests/review.cjs
 ```sh
 npm install --prefix .qa --no-audit --no-fund --ignore-scripts playwright-core@1.51.1
 node tests/ui.cjs
+node tests/first-paint.cjs
 node tests/desktop.cjs
 node tests/navigation-guide.cjs
 node tests/preview.cjs
