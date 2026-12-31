@@ -669,25 +669,6 @@ kbd {
   width: 16px;
   height: 16px;
 }
-dialog {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  width: min(420px, 92vw);
-  color: var(--ink);
-  padding: 24px;
-}
-dialog::backdrop {
-  background: #0306099c;
-}
-dialog p {
-  margin: 16px 0;
-  color: var(--sub);
-  line-height: 1.8;
-}
-dialog .primary {
-  float: right;
-}
 .mobile,
 .mobileStats {
   display: none;
@@ -1211,9 +1192,7 @@ progress {
 #message {
   white-space: pre-line;
 }
-#modal:not([open]) {
-  display: none;
-}
+
 button:disabled {
   cursor: wait;
   opacity: 0.6;
@@ -1356,4 +1335,56 @@ aside .nav button {
 }
 #back:not(.show) {
   display: none;
+}
+#infoPane, .lookup {
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--sub);
+  line-height: 1.65;
+}
+#infoPane h2 { color: var(--ink); font-size: 15px; margin: 0 }
+#infoPane p { margin: 6px 0; font-size: 13px }
+.lookup { font-size: 13px; overflow-wrap: anywhere }
+.lookup input { display: block; width: 100%; margin: 8px 0 }
+.replyBox {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 6px;
+  margin-top: 12px;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 12px;
+  scroll-margin: 18px;
+}
+.replyBox:focus-within { border-color: color-mix(in srgb,var(--teal) 65%,var(--line)) }
+.replyBox textarea,.replyBox select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: transparent;
+  padding: 3px 0;
+  border: 0;
+  resize: none;
+}
+.replyBox textarea { outline: none; height: 64px }
+.replyBox textarea::placeholder { color: var(--dim) }
+.replyBox select,.replyTarget { color: var(--sub); font-size: 12px; overflow-wrap: anywhere }
+.replyBox option { background: var(--panel); color: var(--ink) }
+.replyFooter { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; justify-content: flex-end }
+.replyFooter .primary { min-width: 64px; min-height: 32px }
+.replyFooter button:disabled { cursor: default }
+.replyHint { margin-right: auto; font-size: 12px; color: var(--dim) }
+.replyHint.error { color: var(--warn); flex-basis: 100% }
+.replyReceipt { color: var(--teal); font-size: 13px; margin-top: 10px }
+@media (max-width: 460px) {
+  .replyBox { padding: 10px }
+  .replyHint:not(.error) { display: none }
 }

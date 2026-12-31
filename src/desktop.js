@@ -30,7 +30,7 @@ function sendDesktop(name, args, opt = {}) {
       .then((r) => {
         if (!inflight.has(id)) return;
         if (!r.ok) return expire();
-        retry = setInterval(resend, 400);
+        if (name !== 'reply_source') retry = setInterval(resend, 400);
         resend();
       })
       .catch(expire);

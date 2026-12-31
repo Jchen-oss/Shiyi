@@ -44,11 +44,12 @@ module.exports = function mock() {
         at: Date.now(),
         sources: [
           {
-            title: '切网故障复测',
+            title: '切网故障复测', key:'one@local', session:'one',
             url: 'cindy://session/one',
             device: '电脑 A',
             archived: false,
           },
+          {title:'远程复测',device:'电脑 B',key:'two@remote',session:'remote::two'},
         ],
       },
       {
@@ -135,7 +136,7 @@ module.exports = function mock() {
     async connect() {
       window.mock = this;
       this.ontoolresult({
-        _meta: { board: structuredClone(window.state) },
+        _meta: { board: { items: [], featured: [], rev: 0 } },
       });
     }
     getHostContext() {
@@ -152,6 +153,11 @@ module.exports = function mock() {
         const item = window.state.items.find((x) => x.id === a.id);
         item.rev++;
         item.status = a.status === 'auto' ? item.route || 'review' : a.status;
+      }
+      if (name === 'reply_source') {
+        window.replies ??= [];
+        window.replies.push(a);
+        return {structuredContent:{accepted:true,queued:false}};
       }
       if (name === 'clear_board') {
         window.state.items = [];

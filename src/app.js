@@ -52,8 +52,7 @@ let app,
   busy = false,
   tab = 'featured',
   limit = 15,
-  db = null,
-  changed = false;
+  db = null;
 const when = (ms) =>
   new Date(ms).toLocaleDateString('zh-CN', {
     month: 'numeric',
@@ -66,16 +65,17 @@ function note(s = '', err = false) {
 function block(on) {
   busy = on;
   for (const e of document.querySelectorAll('button,select,input'))
-    if (e.id !== 'retry') e.disabled = on || !ready;
+    if (e.id !== 'retry' && !e.closest('.replyBox')) e.disabled = on || !ready;
   $('progress').hidden = !on;
 }
 function update(value) {
   if (!Array.isArray(value?.items)) throw Error('未收到列表，请重新读取。');
   db = value;
-  changed = true;
+  const currentIds = new Set(db.items.map(x => x.id));
+  for (const id of editors.keys()) if (!currentIds.has(id)) editors.delete(id);
+  $('scope').value = db.scanScope === 'all' ? 'all' : 'local';
   const r = db.report;
   if (r) {
-    $('scope').value = r.scope;
     const parts = [
       (r.end
         ? when(r.end) +
@@ -216,14 +216,19 @@ function update(value) {
   $('sure').hidden = true;
   render();
 }
-async function go(s) {
+async function go(s, row) {
   if (document.documentElement.dataset.surface) {
-    showInfo(
-      '查找原会话',
-      '复制标题后，在 Cindy 搜索原会话。来源设备为 ' +
-        (s?.device || '本机') +
-        '。',
-    );
+    if (s?.key && row && s.session) {
+      try {
+        const r = await sourceRequest('open_source', { id:row.id, key:s.key, rev:db.rev });
+        if (r?.opened) return;
+      } catch {}
+    }
+    const detail = $('item-' + row.id)?.closest('article')?.querySelector('.detail');
+    if (!detail) return;
+    detail.querySelector('.lookup')?.remove();
+    const lookup = el('div', '', 'lookup');
+    lookup.append(el('span', '暂时无法打开，请在' + (s?.device || '本机') + '搜索以下标题。'));
     const title = el('input');
     title.readOnly = true;
     title.value = s?.title || '未命名会话';
@@ -246,7 +251,8 @@ async function go(s) {
       },
       'outline',
     );
-    $('message').append(title, copy);
+    lookup.append(title, copy, btn('收起', () => lookup.remove(), 'quiet'));
+    detail.append(lookup);
     title.focus();
     title.select();
     return;
@@ -530,14 +536,14 @@ function card(x) {
     details.append(
       btn(
         s.title + ' · ' + s.device + (s.archived ? ' · 已归档' : ''),
-        () => go(s),
+        () => go(s, x),
         'source',
       ),
     );
   const actions = el('div', '', 'buttons');
   if (study && !x.archived && !x.native) {
     actions.append(
-      btn('继续调研', () => go(x.sources[0]), 'primary'),
+      btn('继续调研', () => go(x.sources[0], x), 'primary'),
       btn('转为待办', () => move(x, 'open'), 'link'),
       btn('忽略', () => move(x, 'ignored'), 'quiet'),
     );
@@ -545,8 +551,8 @@ function card(x) {
   }
   actions.append(
     btn(
-      document.documentElement.dataset.surface ? '查找原会话' : '回到会话',
-      () => go(x.sources[0]),
+      document.documentElement.dataset.surface ? '打开原会话' : '回到会话',
+      () => go(x.sources[0], x),
       'link',
     ),
   );
@@ -582,6 +588,12 @@ function card(x) {
       if (b.textContent === '已完成') b.prepend(glyph('check'));
     }
     detail.append(details, actions);
+    if (x.sources.some(s => s.key && s.session && !s.archived)) {
+      const reply = btn('回复原会话', () => mountReply(x, detail, actions, reply, true), 'link');
+      reply.setAttribute('aria-expanded', 'false');
+      actions.firstElementChild.after(reply);
+      mountReply(x, detail, actions, reply);
+    }
     a.append(detail);
     return a;
   }
@@ -685,7 +697,15 @@ function render() {
     latest ? '按默认顺序排列' : '按最近更新排列',
   );
   $('order').setAttribute('aria-pressed', String(latest));
+  const writing = document.activeElement?.matches('.replyBox textarea');
+  const cursor = writing && [document.activeElement.selectionStart, document.activeElement.selectionEnd];
+  const activeRow = writing && document.activeElement.closest('article').querySelector('.row').id;
   $('list').replaceChildren(...rows.slice(0, limit).map(card));
+  if (writing) {
+    const input = $(activeRow)?.closest('article')?.querySelector('.replyBox textarea');
+    input?.focus({preventScroll:true});
+    input?.setSelectionRange(...cursor);
+  }
   $('more').hidden = rows.length <= limit;
   if (!rows.length) {
     const e = el('div', '', 'empty');
@@ -818,7 +838,7 @@ $('keep').onclick = () => {
 };
 $('erase').onclick = async () => {
   if (!db) return note('请先读取列表。', true);
-  $('modal').close();
+  $('infoPane').hidden = true;
   await call('clear_board', { confirm: 'CLEAR', rev: db.rev }, '正在清空…');
 };
 $('more').onclick = () => {
@@ -868,7 +888,12 @@ $('find').onclick = () => {
   render();
 };
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !$('modal').open) {
+  if (e.defaultPrevented || e.isComposing || e.target.closest?.('.replyBox')) return;
+  if (e.key === 'Escape' && !$('infoPane').hidden) {
+    $('infoPane').hidden = true;
+    return;
+  }
+  if (e.key === 'Escape') {
     closeSide();
     document.querySelector('.search').classList.remove('shown');
     $('search').value = '';
@@ -878,8 +903,7 @@ document.addEventListener('keydown', (e) => {
     e.key === '/' &&
     !e.ctrlKey &&
     !e.metaKey &&
-    document.activeElement !== $('search') &&
-    !$('modal').open
+    document.activeElement !== $('search')
   ) {
     e.preventDefault();
     focusSearch();
@@ -891,13 +915,14 @@ function showInfo(title, text, privacy = false) {
   $('message').textContent = text;
   $('privacyOps').hidden = !privacy;
   $('sure').hidden = true;
-  $('modal').showModal();
+  $('infoPane').hidden = false;
+  $('infoPane').scrollIntoView({block:'nearest'});
 }
-$('dismiss').onclick = () => $('modal').close();
+$('dismiss').onclick = () => $('infoPane').hidden = true;
 $('privacy').onclick = () =>
   showInfo(
     '数据与隐私',
-    '仅分析 Cindy 的未归档会话，归档后不再读取正文。扫描会将部分遮蔽的片段交给配置的模型，可能消耗额度。索引、摘要与依据保存在执行电脑。原会话不会被修改。恢复归档后请重新扫描。',
+    '仅分析 Cindy 的未归档会话，归档后不再读取正文。扫描会将部分遮蔽的片段交给配置的模型，可能消耗额度。索引、摘要与依据保存在执行电脑。扫描不会修改原会话。点击发送后，输入的消息会交给所选会话处理。恢复归档后请重新扫描。',
     true,
   );
 $('devices').onclick = () =>
@@ -965,22 +990,14 @@ async function connect() {
       controller.abort();
       return {};
     };
-    app.ontoolresult = (r) => {
-      if (!changed && Number.isInteger(r?._meta?.count)) {
-        $('count').textContent = r._meta.count;
-        if (ready && !busy) call('read_board');
-      }
-      if (!changed && r?._meta?.board) {
-        update(r._meta.board);
-        note();
-      }
-    };
+    // Ignore legacy snapshots. Always read current data on connection.
+    app.ontoolresult = () => {};
     await app.connect(undefined, { timeout: 10000, maxTotalTimeout: 10000 });
     if (!app.getHostCapabilities()?.serverTools) throw Error();
     ready = true;
     theme();
     block(false);
-    if (!db && !busy) await call('read_board');
+    if (!busy) await call('read_board');
   } catch {
     theme();
     note('连接失败，请确认执行电脑在线并检查 Cindy 版本。', true);

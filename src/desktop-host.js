@@ -68,6 +68,9 @@ function validDesktopRequest(name, a) {
   if (name === 'read_board' || name === 'claim_navigation_guide') return true;
   if (name === 'refresh_board') return ['local', 'all'].includes(a.scope);
   if (!Number.isInteger(a.rev)) return false;
+  if (name === 'open_source' || name === 'reply_source')
+    return typeof a.id === 'string' && typeof a.key === 'string' &&
+      (name === 'open_source' || typeof a.message === 'string');
   if (name === 'clear_board') return a.confirm === 'CLEAR';
   return (
     name === 'change_item' &&

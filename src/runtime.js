@@ -66,7 +66,7 @@ async function taskPages(scope, view, states, report) {
       if (!Array.isArray(page.tasks)) throw Error('PHASE');
       for (const t of page.tasks) {
         if (!t.id || t.archived) continue;
-        const key = taskKey(t.id, g),
+        const key = taskKey(t.id, scope === 'local' ? { local: true } : g),
           state = nativeState(t, report.start);
         if (view === 'snoozed') state.snoozed = true;
         states.set(key, state);
@@ -76,7 +76,7 @@ async function taskPages(scope, view, states, report) {
       seen.add(page.nextCursor);
       const p = await history('list_tasks', {
         ...args,
-        device: g.deviceId || scope,
+        device: scope === 'local' ? 'local' : g.deviceId || scope,
         cursor: page.nextCursor,
       });
       page =

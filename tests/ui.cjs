@@ -168,11 +168,25 @@ async function browserTest() {
       if ((await p.locator('#item-1').getAttribute('aria-expanded')) !== 'true')
         await click('#item-1');
       await click('.evidence summary');
-      await click('.source');
+      await p.locator('.source').first().click();
       assert.equal(
         await p.evaluate(() => window.opened),
         'cindy://session/one',
       );
+      await action('回复原会话');
+      await p.locator('.replyBox textarea').fill('第一个来源的草稿');
+      await p.locator('.replyBox select').selectOption('two@remote');
+      assert.equal(await p.locator('.replyBox textarea').inputValue(),'');
+      await fits();
+      assert.equal(await p.locator('dialog').count(),0);
+      await p.locator('.replyBox textarea').fill('只回复第二个来源');
+      await p.locator('.replyBox select').selectOption('one@local');
+      assert.equal(await p.locator('.replyBox textarea').inputValue(),'第一个来源的草稿');
+      await p.locator('.replyBox select').selectOption('two@remote');
+      await p.locator('article.expanded').screenshot({path:'.qa/inline-'+width+'-'+theme+'.png'});
+      await p.locator('.replyBox textarea').press('Control+Enter');
+      await p.waitForSelector('.replyReceipt');
+      assert.deepEqual(await p.evaluate(()=>window.replies),[{id:'1',rev:1,key:'two@remote',message:'只回复第二个来源'}]);
       await action('已完成');
       assert.equal(await p.locator('article').count(), 1);
       await undo();
@@ -194,7 +208,7 @@ async function browserTest() {
       await fits();
       await p.click('#start');
       assert.deepEqual(await p.evaluate(() => window.scanned), {
-        scope: 'all',
+        scope: 'local',
       });
       assert.equal(
         await p.locator('#featured').getAttribute('aria-pressed'),

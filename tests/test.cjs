@@ -162,7 +162,7 @@ function fixture() {
 test('active, remote, pagination and offline disclosure', async () => {
   const c = fixture();
   c.page = true;
-  const r = (await c.run('refresh_board')).structuredContent;
+  const r = (await c.run('refresh_board', { scope: 'all' })).structuredContent;
   assert.equal(r.items[0].sources[0].url, c.sessions[0].sessionUrl);
   assert.equal(r.report.archived, 0);
   assert.equal(r.report.offline[0], 'Offline');
@@ -321,12 +321,12 @@ test('remove credentials, email, network addresses, reject unsafe links', async 
   assert.doesNotMatch(c.prompt, /example-fake|test@example|192\.168/);
   assert.equal(c.api.safeUrl('javascript:bad()'), '');
 });
-test('old card snapshot and model list agree', async () => {
+test('card stores counts only and app reads current board', async () => {
   const c = fixture();
   await c.run('scan_sessions');
   const r = await c.run('open_view');
-  assert.equal(r._meta.board.items.length, 1);
-  assert.equal(r._meta.board.items[0].status, 'watch');
+  assert.deepEqual(Object.keys(r._meta), ['count']);
+  assert.equal((await c.run('read_board')).structuredContent.items[0].status, 'watch');
   assert.equal(
     JSON.parse((await c.run('list_followups')).content[0].text).total,
     0,
@@ -1122,7 +1122,7 @@ test('featured list, open view, change, undo, and five filters agree', async () 
   assert.equal((await list('ideas')).total, 1);
   assert.equal((await list('open')).total, 0);
   assert.equal(
-    (await c.run('open_view'))._meta.board.featured[0].id,
+    (await c.run('read_board')).structuredContent.featured[0].id,
     first.items[0].id,
   );
   const x = b.items[0];
@@ -1177,4 +1177,75 @@ test('followups list reports distinct source sessions and all individual items s
   assert.equal(list.total, 2);
   assert.equal(list.sessionCount, 1);
   assert.equal(list.items.length, 2);
+});
+
+test('0.1.3 masks credentials in session titles and model excerpts', async () => {
+  const c = fixture();
+  c.sessions[0].title = '登录问题 验证码 123456';
+  c.rows.one[0].content.text +=
+    ' 密码：测试口令甲乙，密码：Test!demo123，password: abc@def!xyz，验证码为 654321，OTP: 802918，987654 是你的验证码。';
+  await c.run('scan_sessions');
+  assert.equal(c.modelCalls, 1);
+  assert.doesNotMatch(c.prompt, /测试口令甲乙|demo123|abc@def|xyz|123456|654321|802918|987654/);
+  assert.match(c.prompt, /已遮蔽/);
+});
+test('0.1.3 chat and UI share scope, clear resets it and cards omit content', async () => {
+  const c = fixture();
+  const devices = () => c.calls.filter(x => x.op === 'list_sessions').map(x => x.args.device);
+  await c.run('scan_sessions');
+  await c.run('refresh_board', { scope: 'all' });
+  await c.run('scan_sessions');
+  assert.equal((await c.run('read_board')).structuredContent.scanScope, 'all');
+  await c.run('scan_sessions', { scope: 'local' });
+  await c.run('refresh_board');
+  const b = (await c.run('refresh_board', { scope: 'all' })).structuredContent;
+  const card = await c.run('open_view');
+  assert.doesNotMatch(JSON.stringify(card), /DemoApp|等待验收|切网验收|sources|quote|sessionUrl|r::one/);
+  await c.run('clear_board', { rev: b.rev, confirm: 'CLEAR' });
+  const cleared = (await c.run('read_board')).structuredContent;
+  assert.equal(cleared.items.length, 0);
+  assert.equal(cleared.scanScope, 'local');
+  await c.run('scan_sessions');
+  assert.deepEqual(devices(), ['local','all','all','local','local','all','local']);
+});
+test('0.1.3 upgrade ignores legacy all-device report and keeps local on failure', async () => {
+  const c = fixture();
+  await c.run('scan_sessions', {scope: 'all'});
+  const legacy = JSON.parse(c.data);
+  delete legacy.scanScope;
+  c.data = JSON.stringify(legacy);
+  assert.equal((await c.run('read_board')).structuredContent.scanScope, 'local');
+  await c.run('scan_sessions');
+  assert.equal(c.calls.filter(x => x.op === 'list_sessions').at(-1).args.device, 'local');
+  await c.run('refresh_board', {scope: 'all'});
+  c.noHistory = true;
+  await c.run('refresh_board', {scope: 'local'});
+  assert.equal(JSON.parse(c.data).scanScope, 'local');
+});
+
+test('source actions validate current board, split remote IDs and reject stale or unrelated sends', async () => {
+  const c = fixture();
+  await c.run('scan_sessions', { scope:'all' });
+  const db = JSON.parse(c.data), row = db.items[0], key = row.sources[0].key;
+  const args = {id:row.id, rev:db.rev, key, message:'  hello  '};
+  const calls = [];
+  const ctx = vm.createContext({cindy:{
+    onHostMessage(){},
+    observe:{openSession:async a=>{calls.push(a);return {opened:true}}},
+    host:{call:async (server,name,a)=>{
+      calls.push({server,name,...a});
+      return {content:[{type:'text',text:JSON.stringify({ok:true,target_session_id:a.target_session_id,wake_kind:'queued'})}]};
+    }},
+  }});
+  vm.runInContext(source+';globalThis.act=sessionAction',ctx);
+  const act = (name, a=args) => ctx.act(db,name,a);
+  assert.equal((await act('open_source')).structuredContent.opened,true);
+  assert.deepEqual({...calls[0]}, {sessionId:'one',deviceId:'r'});
+  assert.equal((await act('reply_source')).structuredContent.queued,true);
+  assert.deepEqual(calls[1],{server:'cindy_helper',name:'send_to_session',target_session_id:'r::one',message:'hello'});
+  for(const patch of [{key:'other@local'},{rev:-1},{message:'  '},{message:'x'.repeat(4001)}])
+    await assert.rejects(act('reply_source',{...args,...patch}));
+  db.live[key].archived=true;
+  await assert.rejects(act('reply_source'),/ARCHIVED/);
+  assert.equal(calls.length,2);
 });

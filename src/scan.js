@@ -36,7 +36,7 @@ async function collect(scope, report) {
         const key =
           s.id.split('::').pop() +
           '@' +
-          (g.local || !s.id.includes('::')
+          (scope === 'local' || g.local || (!s.id.includes('::') && !g.deviceId)
             ? 'local'
             : g.deviceId || s.id.split('::')[0]);
         const stamp = [
@@ -65,7 +65,7 @@ async function collect(scope, report) {
       try {
         const p = await history('list_sessions', {
           ...args,
-          device: g.deviceId || scope,
+          device: scope === 'local' ? 'local' : g.deviceId || scope,
           cursor: page.nextCursor,
         });
         page = p.groups ? p.groups.find((x) => x.deviceId === g.deviceId) : p;
@@ -157,7 +157,7 @@ function priorItems(db, doc) {
         x.sources.some((s) => s.key === doc.key),
     )
     .slice(0, 3)
-    .map(({ title, project, ref, stage }) => ({ title, project, ref, stage }));
+    .map(({ title, project, ref, stage }) => ({ title: clean(title), project: clean(project), ref: clean(ref), stage }));
 }
 // On an invalid evidence span, retry once with numbered excerpts. The
 // original text and speaker are selected locally, never reconstructed.
@@ -242,9 +242,14 @@ async function analyze(docs, callId, indexed = false) {
   });
 }
 async function scan(db, options, callId, desktopId) {
-  const { scope = 'all' } = options;
+  const { scope = db.scanScope === 'all' ? 'all' : 'local' } = options;
   if (!['local', 'all'].includes(scope) || options.days !== undefined)
     throw new Error('ARGS');
+  // Legacy reports may reflect the former default, not consent.
+  if (options.scope !== undefined && db.scanScope !== scope) {
+    db.scanScope = scope;
+    await persist(db);
+  }
   const report = {
     start: Date.now(),
     scope,

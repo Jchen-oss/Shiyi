@@ -1,4 +1,8 @@
 const errorText = {
+  TARGET: '无法打开目标，请检查来源设备、会话状态或插件权限。',
+  MESSAGE: '请输入 1 至 4000 个字符。',
+  REJECTED: '未发送，请核对目标会话、设备连接与插件权限。',
+  UNCERTAIN: '无法确认是否送达，请先查看原会话，避免重复发送。',
   ARCHIVED: '来源会话已归档，请先取消归档再重新扫描。',
   NATIVE: '这是 Cindy 的运行状态，请回到原会话处理，拾遗不能代为关闭。',
   HISTORY: '无法读取会话。请检查插件历史权限与设备连接后重试。',
@@ -59,18 +63,13 @@ async function run(m) {
   const name = m.tool,
     args = m.args || {};
   const db = await loadDb();
+  if (name === 'reply_source' || (name === 'open_source' && m.desktopId))
+    return sessionAction(db, name, args);
   if (name === 'desktop_status')
     return result(JSON.stringify(await inspectDesktop(db)));
   if (name === 'open_view') {
     const dist = distribution(db);
-    // Bound the saved card, including UTF-8 overhead. Full data stays in private storage.
-    const view = board(db),
-      n = view.featured.length;
-    if (JSON.stringify(view).length > 160000)
-      return {
-        ...result('拾遗 · 精选推荐 ' + n + ' 件，打开后读取完整列表。'),
-        _meta: { count: n },
-      };
+    const n = board(db).featured.length;
     return {
       ...result(
         '拾遗 · 精选推荐 ' +
@@ -79,7 +78,7 @@ async function run(m) {
           (dist.ideas || 0) +
           ' 件。打开卡片后可手动扫描。',
       ),
-      _meta: { board: view },
+      _meta: { count: n },
     };
   }
   if (name === 'list_followups') {

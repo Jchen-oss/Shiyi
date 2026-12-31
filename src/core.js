@@ -7,7 +7,10 @@ function clean(s, n = 200) {
       '[已遮蔽]',
     )
     .replace(
-      /(?:密码|口令|令牌|密钥|password|passwd|token|secret|api[-_ ]?key|authorization|cookie)(?:[\s"']*(?:是|为|用|[:：=]))?\s*[`"']?(?:Bearer\s+)?[a-zA-Z0-9_@%+.~/:=-]{4,}/gi,
+      /(?:密码|口令|令牌|密钥|验证码|校验码|动态码|(?:password|passwd|passphrase|token|secret|api[-_ ]?key|authorization|cookie|otp|verification[ _-]?code)\b)(?:["'\x60 \t]*(?:是|为|用|[:：=])|[ \t]+|(?=\d))[ \t]*(?:"[^"\r\n]*"|'[^'\r\n]*'|\x60[^\x60\r\n]*\x60|[^\r\n。；，]+)/gi,
+      '[已遮蔽]',
+    )
+    .replace(/\b\d{4,8}[ \t]*(?:是|为|is)[^\r\n。；，]{0,24}(?:验证码|校验码|动态码|verification code|otp)/gi,
       '[已遮蔽]',
     )
     .replace(
@@ -317,6 +320,7 @@ function board(db) {
   }
   return {
     rev: db.rev,
+    scanScope: db.scanScope === 'all' ? 'all' : 'local',
     report: db.report,
     items,
     featured,

@@ -58,6 +58,7 @@ async function start() {
         const s = x.sources[0];
         s.key = s.key || x.id + '@' + (x.id === '6' ? 'mini' : 'local');
         s.url = 'cindy://session/' + x.id;
+        if (x.id === '6') s.session = 'mini::6';
         db.live[s.key] = {
           phase: 'idle',
           checkedText: true,
@@ -72,7 +73,13 @@ async function start() {
       }
       db.items = db.items.filter((x) => !x.native);
       let data = JSON.stringify(db);
+      window.sent = [];
       window.cindy = {
+        observe:{openSession:async a=>{window.opened=a;return {opened:true}}},
+        host:{call:async (_,name,a)=>{
+          window.sent.push({name,...a});
+          return {content:[{type:'text',text:JSON.stringify({ok:true,target_session_id:a.target_session_id,wake_kind:'resumed'})}]};
+        }},
         onHostMessage(fn) {
           window.handle = fn;
         },
@@ -193,11 +200,35 @@ async function start() {
     );
     await p.click('#item-6');
     await p.getByText('继续调研', { exact: true }).click();
+    await logic.waitForFunction(()=>window.opened?.sessionId==='6');
+    assert.deepEqual(await logic.evaluate(()=>window.opened),{sessionId:'6',deviceId:'mini'});
+    await p.getByText('回复原会话',{exact:true}).click();
+    assert.ok(await p.getByRole('button',{name:'发送',exact:true}).isDisabled());
+    await p.waitForFunction(()=>document.activeElement.tagName==='TEXTAREA');
+    assert.equal(await p.locator('dialog').count(),0);
+    assert.equal(await p.locator('.expanded .buttons').isVisible(),false);
+    await p.keyboard.type('/test');
+    await p.keyboard.press('Enter');
+    assert.equal(await p.locator('textarea').inputValue(),'/test\n');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('textarea').count(),0);
+    await p.getByText('回复原会话',{exact:true}).click();
+    await p.locator('textarea').fill('继续跟进这条调研');
+    await p.locator('.expanded').screenshot({path:'.qa/inline-panel.png'});
+    for(const width of [280,320,372]) {
+      await p.setViewportSize({width,height:700});
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+    await p.getByRole('button',{name:'发送',exact:true}).click();
+    await p.waitForSelector('.replyReceipt');
+    assert.deepEqual(await logic.evaluate(()=>window.sent),[{name:'send_to_session',target_session_id:'mini::6',message:'继续跟进这条调研'}]);
+    await logic.evaluate(()=>{window.cindy.observe.openSession=async()=>{throw Error('REMOTE_UNAVAILABLE')}});
+    await p.getByText('继续调研', { exact: true }).click();
     assert.equal(
       await p.locator('.copyTitle').inputValue(),
       '对象存储选型讨论',
     );
-    await p.click('#dismiss');
+    await p.locator('.lookup .quiet').click();
     await p.getByText('转为待办', { exact: true }).click();
     await w.waitForFunction(
       () =>
